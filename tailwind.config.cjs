@@ -28,6 +28,15 @@ module.exports = {
           900: '#1a2e8b',
           950: '#151e54',
         },
+        // Icy winter accent (seasonal theme)
+        frost: {
+          50: '#f0f9ff',
+          100: '#e0f4fe',
+          200: '#c4ecfc',
+          300: '#9ee0fa',
+          400: '#5cc8f2',
+          500: '#2aa9de',
+        },
         // Flag yellow accent
         sun: {
           300: '#ffe27a',
@@ -52,11 +61,17 @@ module.exports = {
           '0%': { opacity: '0', transform: 'scale(0.97) translateY(-4px)' },
           '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
         },
+        // Snowflakes fall the full viewport height while drifting sideways by --drift.
+        snowfall: {
+          '0%': { transform: 'translate3d(0, -5vh, 0)' },
+          '100%': { transform: 'translate3d(var(--drift, 0px), 105vh, 0)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.45s ease-out both',
         'fade-in': 'fade-in 0.25s ease-out both',
         'scale-in': 'scale-in 0.18s ease-out both',
+        snowfall: 'snowfall linear infinite',
       },
     },
   },

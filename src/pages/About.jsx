@@ -134,7 +134,7 @@ export default function About() {
     <div className="page max-w-4xl animate-fade-in pt-10 sm:pt-14">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-950 px-6 py-14 text-center text-white shadow-lift sm:px-12">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sun-400/20 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-frost-300/25 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" aria-hidden="true" />
         <div className="relative">
           <LogoMark className="mx-auto h-16 w-16 text-2xl" />

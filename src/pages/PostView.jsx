@@ -173,7 +173,7 @@ function ReadingProgress({ target }) {
   return (
     <div className="fixed inset-x-0 top-0 z-50 h-[3px]" aria-hidden="true">
       <div
-        className="h-full origin-left bg-gradient-to-r from-brand-500 via-sky-400 to-sun-400 transition-transform duration-150 ease-out"
+        className="h-full origin-left bg-gradient-to-r from-brand-500 via-sky-400 to-frost-300 transition-transform duration-150 ease-out"
         style={{ transform: `scaleX(${progress})` }}
       />
     </div>

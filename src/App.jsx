@@ -4,6 +4,7 @@ import { Routes, Route } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import SearchDialog from './components/SearchDialog'
+import Snowfall from './components/Snowfall'
 import { BackToTop, ScrollManager } from './components/ScrollHelpers'
 import Home from './pages/Home'
 import Articles from './pages/Articles'
@@ -12,12 +13,13 @@ import About from './pages/About'
 import Author from './pages/Author'
 import PostView from './pages/PostView'
 import NotFound from './pages/NotFound'
-import { useTheme } from './lib/hooks'
+import { useSnow, useTheme } from './lib/hooks'
 
 const isTyping = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
 export default function App() {
   const theme = useTheme()
+  const snow = useSnow()
   const [searchOpen, setSearchOpen] = useState(false)
   const openSearch = useCallback(() => setSearchOpen(true), [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])
@@ -45,7 +47,8 @@ export default function App() {
         Skip to content
       </a>
       <ScrollManager />
-      <Header onOpenSearch={openSearch} theme={theme} />
+      {snow.on && <Snowfall />}
+      <Header onOpenSearch={openSearch} theme={theme} snow={snow} />
       <main id="main" className="flex-1">
         <Routes>
           <Route path="/" element={<Home onOpenSearch={openSearch} />} />

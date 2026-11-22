@@ -8,7 +8,6 @@ TOPICS = [
     "understanding US credit cards: how to maximize rewards without paying interest",
     "understanding Social Security benefits and how they are calculated",
     "how to dispute errors on your credit report",
-    "understanding your employee benefits package: what to enroll in and what to skip",
     "tips for reducing your monthly expenses without sacrificing quality of life",
     "how to apply for US citizenship: the naturalization process explained",
     "understanding the US rental market: tenant rights and landlord responsibilities",
@@ -22,6 +21,19 @@ TOPICS = [
     "how to save on prescription medications in the USA",
     "understanding 529 college savings plans for your children",
     "tips for managing money when you have variable or seasonal income",
+    # Added 2026-11
+    "filing your first US tax return step by step: documents, software, and common mistakes",
+    "ITIN vs SSN: who needs an ITIN and how to apply",
+    "getting around Chicago: Ventra, CTA, Metra, and when you actually need a car",
+    "renters insurance: what it covers, what it costs, and why landlords ask for it",
+    "car insurance in Illinois: required coverage, how rates are set, and how to lower them",
+    "green card holders: your rights, responsibilities, and how to keep your status",
+    "renewing your Moldovan passport and getting documents from Moldova while living in the USA",
+    "enrolling your children in Chicago schools: CPS, magnet and selective enrollment explained",
+    "finding a therapist or mental health support as an immigrant, including low-cost options",
+    "starting an LLC in Illinois: when it makes sense and how to set one up",
+    "how to apply for a job at a US company from H-1B status: transfers, timing, and what to ask",
+    "Moldovan and Romanian community resources in Chicago: churches, cultural groups, and events",
 ]
 
 

@@ -15,7 +15,7 @@ export const NAV_LINKS = [
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-export default function Header({ onOpenSearch, theme }) {
+export default function Header({ onOpenSearch, theme, snow }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
   const scrolled = useScrollY() > 8
@@ -73,6 +73,16 @@ export default function Header({ onOpenSearch, theme }) {
           </button>
           <button type="button" onClick={onOpenSearch} className="icon-btn lg:hidden" aria-label="Search articles">
             <Icon name="search" />
+          </button>
+          <button
+            type="button"
+            onClick={snow.toggle}
+            className={`icon-btn hidden motion-safe:inline-flex ${snow.on ? 'text-frost-500 dark:text-frost-300' : ''}`}
+            aria-pressed={snow.on}
+            aria-label={snow.on ? 'Turn off snowfall' : 'Turn on snowfall'}
+            title={snow.on ? 'Turn off snowfall' : 'Let it snow'}
+          >
+            <Icon name="snowflake" />
           </button>
           <button
             type="button"

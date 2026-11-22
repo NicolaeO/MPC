@@ -48,6 +48,20 @@ export function useTheme() {
   return { isDark, toggle }
 }
 
+const SNOW_KEY = 'mpc-snow'
+
+/** Seasonal snowfall, on by default; the visitor can switch it off and the choice is remembered. */
+export function useSnow() {
+  const [on, setOn] = useState(() => readStorage(SNOW_KEY) !== 'off')
+  const toggle = useCallback(() => {
+    setOn((prev) => {
+      writeStorage(SNOW_KEY, prev ? 'off' : null)
+      return !prev
+    })
+  }, [])
+  return { on, toggle }
+}
+
 export function useDocumentTitle(title) {
   useEffect(() => {
     document.title = title ? `${title} · MPC` : SITE_NAME

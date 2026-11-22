@@ -1,14 +1,19 @@
 // FILE: src/components/Logo.jsx
 import React from 'react'
 import { Link } from 'react-router-dom'
+import Icon from './Icon'
 
 export function LogoMark({ className = 'h-10 w-10 text-base' }) {
   return (
     <span
       className={`relative inline-flex flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-950 font-extrabold text-white shadow-md shadow-brand-700/30 ${className}`}
     >
+      {/* Winter theme: a snow cap on the tile and a snowflake in place of the yellow dot. */}
+      <span className="absolute inset-x-1 top-0 h-1.5 rounded-b-full bg-white/90" aria-hidden="true" />
       M
-      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-sun-400 ring-2 ring-white dark:ring-slate-950" />
+      <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-white text-frost-500 shadow ring-2 ring-white dark:bg-slate-950 dark:text-frost-300 dark:ring-slate-950">
+        <Icon name="snowflake" className="h-3 w-3" strokeWidth={2.25} />
+      </span>
     </span>
   )
 }
