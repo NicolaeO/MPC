@@ -3,7 +3,7 @@ import html
 
 def build_post_html(post: dict) -> str:
     """Wraps generated content in the MPC post HTML template."""
-    # Escape (rather than strip) quotes and apostrophes — scripts/generate-posts.js decodes entities.
+    # Escape (rather than strip) quotes and apostrophes — scripts/generate-posts.mjs decodes entities.
     title = html.escape(post["title"])
     intro = html.escape(post["intro"])
     category = html.escape(post.get("category") or "General")

@@ -4,15 +4,23 @@ import { useLocation } from 'react-router-dom'
 import Icon from './Icon'
 import { useScrollY } from '../lib/hooks'
 
+export function scrollToHash(hash) {
+  let id = hash.slice(1)
+  try {
+    id = decodeURIComponent(id)
+  } catch {
+    // A malformed escape in a shared URL can still be a literal element id.
+  }
+  if (id) document.getElementById(id)?.scrollIntoView()
+}
+
 /** Scrolls to the top on page change, or to #hash targets when present. */
 export function ScrollManager() {
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
     if (hash) {
-      const frame = requestAnimationFrame(() => {
-        document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' })
-      })
+      const frame = requestAnimationFrame(() => scrollToHash(hash))
       return () => cancelAnimationFrame(frame)
     }
     window.scrollTo({ top: 0, behavior: 'instant' })

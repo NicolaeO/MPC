@@ -1,4 +1,4 @@
-// FILE: scripts/generate-posts.js
+// FILE: scripts/generate-posts.mjs
 // Node script: scans public/posts/*.html and generates public/posts/index.json
 //
 // Each post declares its metadata in <head>:
@@ -7,10 +7,12 @@
 //   <meta name="category" content="Finance">          (Finance | Career | Housing | Settling In | Health)
 //   <meta name="excerpt"  content="One-sentence summary">
 //   <meta name="draft"    content="true">             (optional — keeps the file out of the index)
-const fs = require('fs')
-const path = require('path')
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { searchTerms } from '../src/lib/search.mjs'
 
-const postsDir = path.join(__dirname, '..', 'public', 'posts')
+const postsDir = fileURLToPath(new URL('../public/posts/', import.meta.url))
 const outFile = path.join(postsDir, 'index.json')
 
 const WORDS_PER_MINUTE = 220
@@ -49,7 +51,7 @@ function readMeta(html, name) {
 }
 
 const toText = (html) =>
-  decodeEntities(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '))
+  decodeEntities(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -71,7 +73,8 @@ function buildEntry(file) {
 
   const body = bodyOf(html)
   const firstParagraph = body.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)
-  const words = toText(body).split(' ').filter(Boolean).length
+  const text = toText(body)
+  const words = text.split(' ').filter(Boolean).length
 
   let date = readMeta(html, 'date')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -86,6 +89,7 @@ function buildEntry(file) {
     date,
     category: readMeta(html, 'category') || 'General',
     excerpt: truncate(readMeta(html, 'excerpt') || (firstParagraph ? toText(firstParagraph[1]) : ''), EXCERPT_MAX),
+    bodyTerms: [...new Set(searchTerms(text))].join(' '),
     readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
   }
 
@@ -99,5 +103,15 @@ function buildEntry(file) {
 const files = fs.readdirSync(postsDir).filter((f) => /\.html?$/i.test(f))
 const posts = files.map(buildEntry).filter(Boolean)
 posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
-fs.writeFileSync(outFile, JSON.stringify(posts, null, 2) + '\n')
-console.log(`Generated ${path.relative(process.cwd(), outFile)} — ${posts.length} posts (${files.length - posts.length} drafts skipped)`)
+const output = JSON.stringify(posts, null, 2) + '\n'
+if (process.argv.includes('--check')) {
+  if (!fs.existsSync(outFile) || fs.readFileSync(outFile, 'utf8') !== output) {
+    console.error('Article index is missing or outdated. Run npm run generate-posts-index.')
+    process.exitCode = 1
+  } else {
+    console.log(`Article index is current (${posts.length} posts)`)
+  }
+} else {
+  fs.writeFileSync(outFile, output)
+  console.log(`Generated ${path.relative(process.cwd(), outFile)} — ${posts.length} posts (${files.length - posts.length} drafts skipped)`)
+}

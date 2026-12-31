@@ -1,10 +1,11 @@
 // FILE: src/components/SearchDialog.jsx
 // Command-palette style article search (⌘K / Ctrl+K / "/").
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from './Icon'
 import CategoryBadge from './CategoryBadge'
-import { searchPosts, usePosts } from '../lib/posts'
+import { searchPosts } from '../lib/search.mjs'
+import { usePosts } from '../lib/posts'
 
 export default function SearchDialog({ open, onClose }) {
   if (!open) return null
@@ -13,28 +14,31 @@ export default function SearchDialog({ open, onClose }) {
 
 function SearchPanel({ onClose }) {
   const navigate = useNavigate()
-  const { posts, loading } = usePosts()
+  const { posts, loading, error } = usePosts()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
+  const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const listRef = useRef(null)
 
-  const results = useMemo(() => (query.trim() ? searchPosts(posts, query) : posts).slice(0, 8), [posts, query])
+  const matches = useMemo(() => searchPosts(posts, query), [posts, query])
+  const results = matches.slice(0, 8)
 
-  useEffect(() => setActive(0), [query])
-
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    dialog.showModal()
     inputRef.current?.focus()
     const { overflow } = document.body.style
     document.body.style.overflow = 'hidden'
     return () => {
+      dialog.close()
       document.body.style.overflow = overflow
     }
   }, [])
 
   useEffect(() => {
     listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [active])
+  }, [active, query])
 
   const go = (post) => {
     onClose()
@@ -42,8 +46,8 @@ function SearchPanel({ onClose }) {
   }
 
   const onKeyDown = (e) => {
-    if (e.key === 'Escape') onClose()
-    else if (e.key === 'ArrowDown') {
+    if (e.nativeEvent.isComposing || !results.length) return
+    if (e.key === 'ArrowDown') {
       e.preventDefault()
       setActive((i) => Math.min(i + 1, results.length - 1))
     } else if (e.key === 'ArrowUp') {
@@ -56,40 +60,47 @@ function SearchPanel({ onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]" role="presentation">
-      <div className="absolute inset-0 animate-fade-in bg-slate-950/50 backdrop-blur-sm" onClick={onClose} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search articles"
-        className="relative w-full max-w-xl animate-scale-in overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
-      >
+    <dialog
+      ref={dialogRef}
+      aria-label="Search articles"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      className="fixed inset-x-0 top-[10dvh] mx-auto my-0 max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl rounded-2xl bg-transparent p-0 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm"
+    >
+      <div className="animate-scale-in overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-slate-800">
           <Icon name="search" className="h-5 w-5 text-slate-400" />
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setActive(0)
+            }}
             onKeyDown={onKeyDown}
-            placeholder="Search taxes, credit, apartments, resumes…"
-            className="h-14 flex-1 bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+            placeholder="Search guides…"
+            className="my-2 h-10 min-w-0 flex-1 rounded-lg bg-transparent px-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
             role="combobox"
+            aria-label="Search articles"
             aria-expanded="true"
             aria-controls="search-results"
             aria-activedescendant={results[active] ? `search-${results[active].slug}` : undefined}
           />
-          <kbd className="rounded-md border border-slate-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-400 dark:border-slate-700">
-            Esc
-          </kbd>
+          <button type="button" className="icon-btn" aria-label="Close search" onClick={onClose}>
+            <Icon name="close" />
+          </button>
         </div>
 
-        <ul id="search-results" ref={listRef} role="listbox" className="max-h-[55vh] overflow-y-auto p-2">
-          {loading && <li className="px-3 py-8 text-center text-sm text-slate-500">Loading articles…</li>}
-          {!loading && results.length === 0 && (
-            <li className="px-3 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-              No articles match “{query}”. Try a broader word like “tax” or “credit”.
-            </li>
+        <div role="status" className="text-center text-sm text-slate-500 dark:text-slate-400">
+          {loading && <p className="p-6">Loading articles…</p>}
+          {error && <p className="p-6">Couldn’t load articles. Close and reopen search to retry.</p>}
+          {!loading && !error && results.length === 0 && (
+            <p className="break-words p-6">No articles match “{query}”. Try a broader word like “tax” or “credit”.</p>
           )}
+        </div>
+        <ul id="search-results" ref={listRef} role="listbox" aria-label="Articles" className="max-h-[55dvh] overflow-y-auto p-2 empty:hidden">
           {results.map((post, i) => (
             <li
               key={post.slug}
@@ -104,7 +115,7 @@ function SearchPanel({ onClose }) {
               }`}
             >
               <div className="min-w-0 flex-1">
-                <div className="truncate font-medium text-slate-900 dark:text-white">{post.title}</div>
+                <div className="line-clamp-2 font-medium sm:line-clamp-1 text-slate-900 dark:text-white">{post.title}</div>
                 <div className="mt-0.5 line-clamp-1 text-sm text-slate-500 dark:text-slate-400">{post.excerpt}</div>
               </div>
               <CategoryBadge category={post.category} className="mt-0.5 hidden sm:inline-flex" />
@@ -112,15 +123,27 @@ function SearchPanel({ onClose }) {
           ))}
         </ul>
 
-        <div className="flex items-center gap-4 border-t border-slate-200 px-4 py-2.5 text-xs text-slate-400 dark:border-slate-800">
-          <span>
+        <div className={`${matches.length > results.length ? 'flex' : 'hidden sm:flex'} items-center gap-4 border-t border-slate-200 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400`}>
+          <span className="hidden sm:inline">
             <kbd className="font-sans">↑</kbd> <kbd className="font-sans">↓</kbd> to navigate
           </span>
-          <span>
+          <span className="hidden sm:inline">
             <kbd className="font-sans">↵</kbd> to open
           </span>
+          {matches.length > results.length && (
+            <button
+              type="button"
+              className="ml-auto py-1 font-semibold text-brand-700 dark:text-brand-300"
+              onClick={() => {
+                onClose()
+                navigate(query.trim() ? `/articles?q=${encodeURIComponent(query.trim())}` : '/articles')
+              }}
+            >
+              View all {matches.length} articles →
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

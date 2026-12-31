@@ -45,7 +45,8 @@ export function usePosts() {
 export async function loadPostHtml(slug, signal) {
   if (!SLUG_RE.test(slug)) return null
   const res = await fetch(`/posts/${slug}.html`, { signal })
-  if (!res.ok) return null
+  if (res.status === 404 || res.status === 410) return null
+  if (!res.ok) throw new Error(`Could not load article (HTTP ${res.status})`)
   const text = await res.text()
   if (/<div id="root">\s*<\/div>/.test(text)) return null
   return text
@@ -128,31 +129,4 @@ export function parsePost(html) {
     excerpt: meta('excerpt'),
     readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
   }
-}
-
-const normalize = (s) =>
-  String(s || '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-
-/** Every query word must match title, excerpt or category; title hits rank higher. */
-export function searchPosts(posts, query) {
-  const terms = normalize(query).split(/\s+/).filter(Boolean)
-  if (!terms.length) return posts
-  return posts
-    .map((post) => {
-      const title = normalize(post.title)
-      const rest = normalize(`${post.excerpt} ${post.category}`)
-      let score = 0
-      for (const term of terms) {
-        if (title.includes(term)) score += 3
-        else if (rest.includes(term)) score += 1
-        else return null
-      }
-      return { post, score }
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.score - a.score)
-    .map((r) => r.post)
 }

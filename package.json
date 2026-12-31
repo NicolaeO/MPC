@@ -3,11 +3,12 @@
     "version": "1.0.0",
     "private": true,
     "scripts": {
+        "test": "node scripts/generate-posts.mjs --check && node --test tests/*.test.mjs",
         "prebuild": "npm run generate-posts-index",
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
-        "generate-posts-index": "node scripts/generate-posts.js"
+        "generate-posts-index": "node scripts/generate-posts.mjs"
     },
     "dependencies": {
         "react": "^18.2.0",

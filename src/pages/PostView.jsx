@@ -2,6 +2,7 @@
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { scrollToHash } from '../components/ScrollHelpers'
 import Icon from '../components/Icon'
 import CategoryBadge from '../components/CategoryBadge'
 import PostCard, { PostMeta } from '../components/PostCard'
@@ -34,6 +35,7 @@ export default function PostView() {
     title: state.post.title || indexEntry?.title || 'Untitled',
     date: state.post.date || indexEntry?.date,
     category: state.post.category || indexEntry?.category,
+    readingTime: indexEntry?.readingTime || state.post.readingTime,
   }
 
   useDocumentTitle(post?.title || (state.status === 'missing' ? 'Article not found' : ''))
@@ -61,8 +63,7 @@ function Article({ post, posts }) {
 
   // Deep links (/post/x#section) can only scroll once the content exists.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
-    if (id) document.getElementById(id)?.scrollIntoView()
+    scrollToHash(window.location.hash)
   }, [])
 
   const { prev, next, related } = useMemo(() => {
@@ -109,6 +110,18 @@ function Article({ post, posts }) {
 
       <div className="page mt-10 grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
         <article ref={articleRef} className="min-w-0 animate-fade-in">
+          {post.headings.length > 2 && (
+            <details className="surface mb-6 px-4 lg:hidden">
+              <summary className="cursor-pointer py-3 font-semibold text-slate-900 dark:text-white">On this page</summary>
+              <nav aria-label="On this page" className="pb-3">
+                {post.headings.map(({ id, text }) => (
+                  <a key={id} href={`#${id}`} className="block py-2 text-brand-700 dark:text-brand-300">
+                    {text}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )}
           <PostBody html={post.html} />
           <PostNav prev={prev} next={next} />
         </article>
@@ -195,18 +208,14 @@ function TableOfContents({ headings }) {
 
   return (
     <aside className="hidden lg:block">
-      <nav className="sticky top-24" aria-label="On this page">
+      <nav className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-2" aria-label="On this page">
         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">On this page</div>
         <ul className="mt-4 space-y-1 border-l border-slate-200 text-sm dark:border-slate-800">
           {headings.map((h) => (
             <li key={h.id}>
               <a
                 href={`#${h.id}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' })
-                  history.replaceState(null, '', `#${h.id}`)
-                }}
+                aria-current={active === h.id ? 'location' : undefined}
                 className={`-ml-px block border-l-2 py-1.5 pl-4 leading-snug transition ${
                   active === h.id
                     ? 'border-brand-600 font-medium text-brand-700 dark:border-brand-400 dark:text-brand-300'

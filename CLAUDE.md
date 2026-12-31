@@ -11,7 +11,7 @@ npm run preview                # Preview the production build locally
 npm run generate-posts-index   # Scan public/posts/*.html and regenerate index.json
 ```
 
-No test suite is configured.
+Run `npm test` for article and search checks after regenerating the index.
 
 ## Architecture
 
@@ -23,14 +23,15 @@ No test suite is configured.
 
 - `main.jsx` — React entry point, wraps app in `<BrowserRouter>`, imports `index.css` and `styles/post.css`
 - `App.jsx` — layout (header, footer, ⌘K search dialog, theme) and `<Routes>`: Home, Articles, Jobs, About, Author, `/post/:slug`, and a 404 catch-all
-- `lib/posts.js` — `usePosts()` (fetches and caches `index.json`), `loadPostHtml()` (treats the SPA's index.html fallback as "not found"), `parsePost()` (strips `<head>` content, removes the duplicate in-body `<h1>`, adds heading ids, prepares widgets), `searchPosts()`
+- `lib/posts.js` — `usePosts()` (fetches and caches `index.json`), `loadPostHtml()` (treats the SPA's index.html fallback as "not found"), `parsePost()` (strips `<head>` content, removes the duplicate in-body `<h1>`, adds heading ids, prepares widgets)
+- `lib/search.mjs` — shared search normalization and `searchPosts()`
 - `lib/categories.js` — the five topic categories and their Tailwind classes
 - `pages/PostView.jsx` — renders post HTML, mounts widgets into `[data-widget]` nodes via portals, reading progress, table of contents, related/prev/next
 - `components/widgets/` — interactive widgets posts can embed (mortgage, compound growth, budget, checklist) and the shared `StackedColumns` chart
 
 ### Content (`public/posts/`)
 
-Posts are plain `.html` files. Each must include meta tags that `generate-posts.js` reads to build the index:
+Posts are plain `.html` files. Each must include meta tags that `generate-posts.mjs` reads to build the index:
 
 ```html
 <meta name="title" content="Post Title">
@@ -41,7 +42,7 @@ Posts are plain `.html` files. Each must include meta tags that `generate-posts.
 
 `<meta name="draft" content="true">` keeps a post out of the index. See `public/posts/README.md` for the full template, the semantic classes posts use (no inline styles), and widget markup.
 
-`scripts/generate-posts.js` scans all `.html` files in `public/posts/`, extracts these tags, and writes `public/posts/index.json`. This runs automatically before every `npm run build` via the `prebuild` hook.
+`scripts/generate-posts.mjs` scans all `.html` files in `public/posts/`, extracts these tags, and writes `public/posts/index.json`. This runs automatically before every `npm run build` via the `prebuild` hook.
 
 After adding or editing a post, run `npm run generate-posts-index` to update the index in development.
 

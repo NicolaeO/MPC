@@ -27,7 +27,7 @@ export default function PostCard({ post, featured = false }) {
   const category = getCategory(post.category)
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-500/40 ${
+      className={`group relative flex flex-col overflow-hidden focus-within:ring-2 focus-within:ring-brand-500 rounded-2xl border border-slate-200/80 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-500/40 ${
         featured ? 'md:flex-row' : ''
       }`}
     >

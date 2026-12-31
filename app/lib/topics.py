@@ -12,7 +12,6 @@ TOPICS = [
     "how to apply for US citizenship: the naturalization process explained",
     "understanding the US rental market: tenant rights and landlord responsibilities",
     "how to start a side business or freelance in the USA while employed full-time",
-    "networking effectively in the US: building professional relationships from scratch",
     "how to get a mortgage as an immigrant in the USA",
     "US education system explained: community college, university, and online degrees",
     "practical tips for learning English faster as a working professional",
@@ -24,7 +23,6 @@ TOPICS = [
     # Added 2026-11
     "filing your first US tax return step by step: documents, software, and common mistakes",
     "ITIN vs SSN: who needs an ITIN and how to apply",
-    "getting around Chicago: Ventra, CTA, Metra, and when you actually need a car",
     "renters insurance: what it covers, what it costs, and why landlords ask for it",
     "car insurance in Illinois: required coverage, how rates are set, and how to lower them",
     "green card holders: your rights, responsibilities, and how to keep your status",

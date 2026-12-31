@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import PostCard, { PostCardSkeleton } from '../components/PostCard'
 import { CATEGORIES, getCategory } from '../lib/categories'
-import { searchPosts, usePosts } from '../lib/posts'
+import { searchPosts } from '../lib/search.mjs'
+import { usePosts } from '../lib/posts'
 import { useDocumentTitle } from '../lib/hooks'
 
 export default function Articles() {
@@ -12,7 +13,7 @@ export default function Articles() {
   const { posts, loading, error } = usePosts()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') || ''
-  const category = params.get('category') || 'all'
+  const category = CATEGORIES.find((c) => c.slug === params.get('category'))?.slug || 'all'
   const sort = params.get('sort') === 'oldest' ? 'oldest' : 'newest'
 
   const setParam = (key, value, fallback) => {
@@ -65,7 +66,8 @@ export default function Articles() {
           </label>
           <label className="sm:w-44">
             <span className="sr-only">Sort</span>
-            <select value={sort} onChange={(e) => setParam('sort', e.target.value, 'newest')} className="field" disabled={!!query.trim()}>
+            <select value={query.trim() ? 'relevance' : sort} onChange={(e) => setParam('sort', e.target.value, 'newest')} className="field" disabled={!!query.trim()}>
+              {query.trim() && <option value="relevance">Best match</option>}
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
             </select>
@@ -102,7 +104,7 @@ export default function Articles() {
       )}
 
       {!loading && !error && (
-        <p className="mt-6 text-sm text-slate-500 dark:text-slate-400" aria-live="polite">
+        <p className="mt-6 break-words text-sm text-slate-500 dark:text-slate-400" aria-live="polite">
           {results.length} {results.length === 1 ? 'article' : 'articles'}
           {query.trim() && <> matching “{query.trim()}”</>}
           {category !== 'all' && <> in {getCategory(category).title}</>}

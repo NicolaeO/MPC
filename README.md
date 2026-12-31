@@ -5,8 +5,8 @@ A React + Vite + Tailwind site with practical guides and a job board for Moldova
 
 ## Features
 - Home, Articles, Jobs, About and Author pages, with light/dark theme and a ⌘K / Ctrl+K article search
-- Articles library with keyword search, topic filters and sorting (state is kept in the URL, so filtered views are shareable)
-- Article pages with reading progress, an "On this page" sidebar, share link, related and previous/next articles
+- Articles library with ranked search across titles, summaries, topics and article text, topic filters and sorting (state is kept in the URL, so filtered views are shareable)
+- Article pages with reading progress, an "On this page" menu on mobile and sidebar on desktop, share link, related and previous/next articles
 - Interactive widgets embeddable in posts: mortgage calculator, investment growth calculator, budget planner, checklists
 - Posts are static HTML files read without a backend
 - Ready for static hosting; the included Docker image serves the site with nginx
@@ -16,6 +16,11 @@ A React + Vite + Tailwind site with practical guides and a job board for Moldova
 2. Start the dev server: `npm run dev`
 3. Add a post: create `public/posts/2026-10-17-my-post.html` using the template in [`public/posts/README.md`](public/posts/README.md).
 4. Run `npm run generate-posts-index` to refresh `public/posts/index.json` (it also runs before every build).
+
+## Checking articles
+Run `npm test` after regenerating the index to check index freshness, search ranking, article links and unique checklist IDs. Run `npm run build` to verify the production bundle.
+
+Search uses a list of unique words generated from each article body. It matches whole words in the body and partial words in the title, summary and category. Readers can type `Balti` for `Bălți` or `401k` for `401(k)`. No search service is required.
 
 ## Jobs
 Job postings live in `public/jobs.json` as an array:
